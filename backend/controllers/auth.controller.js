@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
-import generateTokenAndSetCookie from "./lib/utils/generateToken.js";
+import { generateTokenAndSetCookie } from "../lib/utils/generateToken.js";
 
 export const signup = async (req, res) => {
   try {
@@ -84,14 +84,14 @@ export const login = async (req, res) => {
 
     generateTokenAndSetCookie(user._id, res);
     res.status(201).json({
-      _id: newUser._id,
-      username: newUser.username,
-      fullName: newUser.fullName,
-      email: newUser.email,
-      following: newUser.following,
-      followers: newUser.followers,
-      profileImg: newUser.profileImg,
-      coverImg: newUser.coverImg,
+      _id: user._id,
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email,
+      following: user.following,
+      followers: user.followers,
+      profileImg: user.profileImg,
+      coverImg: user.coverImg,
     });
   } catch (error) {
     console.log("error when logging in", error.message);
@@ -99,6 +99,12 @@ export const login = async (req, res) => {
   }
 };
 
-export const logout = (req, res) => {
-  res.json({ message: "this is the logout endpoint" });
+export const logout = async (req, res) => {
+  try {
+    res.cookie("jwt", "", { maxAge: 0 });
+    res.status(200).json({ message: "logged out successfully" });
+  } catch (error) {
+    console.log("error when logging out", error.message);
+    res.status(500).json({ error: "server error" });
+  }
 };
