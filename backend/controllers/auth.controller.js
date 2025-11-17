@@ -66,7 +66,37 @@ export const signup = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  res.json({ message: "this is the login endpoint" });
+  try {
+    const { username, password } = req.body;
+
+    const user = await User.findOne({ username });
+    const isPasswordCorrect = await bcrypt.compare(
+      password,
+      user?.password || ""
+    );
+
+    if (!user) {
+      return res.status(400).json({ error: "user doesn't exist" });
+    }
+    if (!isPasswordCorrect) {
+      return res.status(400).json({ error: "invalid password" });
+    }
+
+    generateTokenAndSetCookie(user._id, res);
+    res.status(201).json({
+      _id: newUser._id,
+      username: newUser.username,
+      fullName: newUser.fullName,
+      email: newUser.email,
+      following: newUser.following,
+      followers: newUser.followers,
+      profileImg: newUser.profileImg,
+      coverImg: newUser.coverImg,
+    });
+  } catch (error) {
+    console.log("error when logging in", error.message);
+    res.status(500).json({ error: "server error" });
+  }
 };
 
 export const logout = (req, res) => {
