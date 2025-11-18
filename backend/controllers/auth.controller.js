@@ -76,7 +76,7 @@ export const login = async (req, res) => {
     );
 
     if (!user) {
-      return res.status(400).json({ error: "user doesn't exist" });
+      return res.status(404).json({ error: "user doesn't exist" });
     }
     if (!isPasswordCorrect) {
       return res.status(400).json({ error: "invalid password" });
