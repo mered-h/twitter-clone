@@ -1,3 +1,4 @@
+import Notification from "../models/notification.model.js";
 import User from "../models/user.model.js";
 
 export const getUserProfile = async (req, res) => {
@@ -47,6 +48,15 @@ export const followUnfollow = async (req, res) => {
       await User.findByIdAndUpdate(targetUser._id, {
         $push: { followers: currentUser._id },
       });
+
+      const newNotification = new Notification({
+        from: currentUser._id,
+        to: targetUser._id,
+        type: "follow",
+      });
+
+      await newNotification.save();
+
       res.status(200).json({ message: "user followed successfully" });
     }
   } catch (error) {
