@@ -37,3 +37,32 @@ export const createPost = async (req, res) => {
     res.status(500).json({ error: "internal error" });
   }
 };
+
+export const deletePost = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "post not found" });
+    }
+
+    if (!post.user.equals(req.user._id)) {
+      return res
+        .status(401)
+        .json({ error: "you are not authorized to delete this post" });
+    }
+
+    if (post.image) {
+      await cloudinary.uploader.destroy(
+        user.profileImg.split("/").pop().split(".")[0]
+      );
+    }
+
+    await Post.findByIdAndDelete(id);
+
+    res.status(200).json({ message: "post deleted sucessfully" });
+  } catch (error) {
+    console.log("error in deletePost");
+    res.status(500).json({ error: "internal error" });
+  }
+};
