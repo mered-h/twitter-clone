@@ -117,9 +117,18 @@ export const likeUnlikePost = async (req, res) => {
 
     if (userLikedPost) {
       await Post.updateOne({ _id: post._id }, { $pull: { likes: user._id } });
+      await User.updateOne(
+        { _id: user._id },
+        { $pull: { likedPosts: post._id } }
+      );
       res.status(200).json({ message: "Post unliked successfully" });
     } else {
       post.likes.push(user._id);
+      await User.updateOne(
+        { _id: user._id },
+        { $push: { likedPosts: post._id } }
+      );
+
       await post.save();
 
       const notification = new Notification({
@@ -132,6 +141,23 @@ export const likeUnlikePost = async (req, res) => {
     }
   } catch (error) {
     console.log("error in likeUnlikePost ", error.message);
+    res.status(500).json({ error: "internal error" });
+  }
+};
+
+export const getAllPosts = async (req, res) => {
+  try {
+    const posts = await Post.find()
+      .sort({ createdAt: -1 })
+      .populate({ path: "user", select: "-password" })
+      .populate({ path: "comments.user", select: "-password" });
+
+    if (posts.length === 0) {
+      return res.status(200).json([]);
+    }
+    res.status(200).json(posts);
+  } catch (error) {
+    console.log("error in getAllPosts ", error.message);
     res.status(500).json({ error: "internal error" });
   }
 };

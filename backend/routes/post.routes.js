@@ -5,10 +5,12 @@ import {
   deletePost,
   commentOnPost,
   likeUnlikePost,
+  getAllPosts,
 } from "../controllers/post.controller.js";
 
 const router = express.Router();
 
+router.get("/all", protectRoute, getAllPosts);
 router.post("/create", protectRoute, createPost);
 router.delete("/delete/:id", protectRoute, deletePost);
 router.post("/comment/:id", protectRoute, commentOnPost);
