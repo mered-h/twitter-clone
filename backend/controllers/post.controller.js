@@ -66,3 +66,72 @@ export const deletePost = async (req, res) => {
     res.status(500).json({ error: "internal error" });
   }
 };
+
+export const commentOnPost = async (req, res) => {
+  const { id } = req.params;
+  const { text } = req.body;
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "post not found" });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ error: "user not found" });
+    }
+
+    if (!text) {
+      return res.status(400).json({ error: "comment can not be empty" });
+    }
+
+    const newComment = {
+      text,
+      user: user._id,
+    };
+
+    post.comments.push(newComment);
+    await post.save();
+
+    res.status(201).json(post);
+  } catch (error) {
+    console.log("error in commentOnPost ", error.message);
+    res.status(500).json({ error: "internal error" });
+  }
+};
+
+export const likeUnlikePost = async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user._id;
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ error: "user not found" });
+    }
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "post not found" });
+    }
+
+    const userLikedPost = post.likes.includes(user._id);
+
+    if (userLikedPost) {
+      await Post.updateOne({ _id: post._id }, { $pull: { likes: user._id } });
+      res.status(200).json({ message: "Post unliked successfully" });
+    } else {
+      post.likes.push(user._id);
+      await post.save();
+
+      const notification = new Notification({
+        from: user._id,
+        to: post.user,
+        type: "like",
+      });
+      await notification.save();
+      res.status(200).json({ message: "Post liked successfully" });
+    }
+  } catch (error) {
+    console.log("error in likeUnlikePost ", error.message);
+    res.status(500).json({ error: "internal error" });
+  }
+};
