@@ -9,6 +9,7 @@ import { connectMongoDB } from "./config/connectMongoDB.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import postRoutes from "./routes/post.routes.js";
+import NotificationRoutes from "./routes/notification.routes.js";
 
 dotenv.config();
 
@@ -34,6 +35,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/post", postRoutes);
+app.use("/api/notification", NotificationRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
