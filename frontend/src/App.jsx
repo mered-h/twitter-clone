@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
+
+import HomePage from "./pages/home/HomePage.jsx";
+import SignUpPage from "./pages/auth/signup/SignUpPage.jsx";
+import LoginPage from "./pages/auth/login/LoginPage.jsx";
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
-    <>
-      <p className="text-5xl text-red-500 bg-blue-300">hello from app.jsx</p>
-      <button className="btn btn-primary btn-circle">Default</button>
-    </>
+    <div>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/login" element={<LoginPage />} />
+      </Routes>
+    </div>
   );
 }
 
