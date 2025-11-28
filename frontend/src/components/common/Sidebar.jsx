@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 
 const Sidebar = () => {
   const queryClient = useQueryClient();
-  const { user: authUser } = queryClient.getQueryData(["authUser"]);
+  const { data: authUser } = useQuery({ queryKey: ["authUser"] });
 
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: async () => {

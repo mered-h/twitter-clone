@@ -112,7 +112,7 @@ export const logout = async (req, res) => {
 export const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select("-password");
-    res.status(200).json({ user });
+    res.status(200).json(user);
   } catch (error) {
     console.log("error in getMe controller", error.message);
     res.status(500).json({ error: "server error" });
