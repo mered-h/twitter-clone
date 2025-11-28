@@ -22,8 +22,13 @@ export const createPost = async (req, res) => {
     }
 
     if (image) {
-      const uploadedResponse = await cloudinary.uploader.upload(image);
-      image = uploadedResponse.secure_url;
+      await cloudinary.uploader.upload(image, (error, result) => {
+        if (error) {
+          console.log(error);
+        } else {
+          image = result.secure_url;
+        }
+      });
     }
 
     const newPost = new Post({
