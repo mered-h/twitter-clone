@@ -128,7 +128,10 @@ export const likeUnlikePost = async (req, res) => {
         { _id: user._id },
         { $pull: { likedPosts: post._id } }
       );
-      res.status(200).json({ message: "Post unliked successfully" });
+      const updatedLikes = post.likes.filter(
+        (id) => id.toString() !== userId.toString()
+      );
+      res.status(200).json(updatedLikes);
     } else {
       post.likes.push(user._id);
       await User.updateOne(
@@ -144,7 +147,8 @@ export const likeUnlikePost = async (req, res) => {
         type: "like",
       });
       await notification.save();
-      res.status(200).json({ message: "Post liked successfully" });
+      const updatedLikes = post.likes;
+      res.status(200).json(updatedLikes);
     }
   } catch (error) {
     console.log("error in likeUnlikePost ", error.message);
