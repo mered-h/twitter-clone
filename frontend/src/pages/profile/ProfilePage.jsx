@@ -14,6 +14,8 @@ import { MdEdit } from "react-icons/md";
 import { useQuery } from "@tanstack/react-query";
 import { formatMemberSinceDate } from "../../utils/date";
 
+import useFollow from "../../hooks/useFollow";
+
 const ProfilePage = () => {
   const [coverImg, setCoverImg] = useState(null);
   const [profileImg, setProfileImg] = useState(null);
@@ -22,8 +24,11 @@ const ProfilePage = () => {
   const coverImgRef = useRef(null);
   const profileImgRef = useRef(null);
 
-  const isMyProfile = true;
+  const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+
   const { username } = useParams();
+
+  const { follow, isPending } = useFollow();
 
   const {
     data: user,
@@ -46,17 +51,8 @@ const ProfilePage = () => {
     },
   });
 
-  // const user = {
-  //   _id: "1",
-  //   fullName: "John Doe",
-  //   username: "johndoe",
-  //   profileImg: "/avatars/boy2.png",
-  //   coverImg: "/cover.png",
-  //   bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-  //   link: "https://youtube.com/@asaprogrammer_",
-  //   following: ["1", "2", "3"],
-  //   followers: ["1", "2", "3"],
-  // };
+  const isMyProfile = authUser._id === user?._id;
+  const amIFollowing = authUser?.following.includes(user?._id);
 
   const handleImgChange = (e, state) => {
     const file = e.target.files[0];
@@ -150,9 +146,11 @@ const ProfilePage = () => {
                 {!isMyProfile && (
                   <button
                     className="btn btn-outline rounded-full btn-sm"
-                    onClick={() => alert("Followed successfully")}
+                    onClick={() => follow(user._id)}
                   >
-                    Follow
+                    {isPending && "Loading..."}
+                    {!isPending && amIFollowing && "Unfollow"}
+                    {!isPending && !amIFollowing && "Follow"}
                   </button>
                 )}
                 {(coverImg || profileImg) && (
